@@ -11,6 +11,11 @@ Optional:
     - tags
     - tier
     - virtual_network_subnet_id
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -22,6 +27,12 @@ EOT
     tags                      = optional(map(string))
     tier                      = optional(string)
     virtual_network_subnet_id = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
