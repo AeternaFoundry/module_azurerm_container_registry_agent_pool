@@ -77,6 +77,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_registry_agent_pools : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_agent_pools : (
         (can(regex("^[a-zA-Z0-9]+$", v.container_registry_name))) && (length(v.container_registry_name) >= 5 && length(v.container_registry_name) <= 50)
       )
     ])
@@ -88,7 +96,15 @@ EOT
         v.tier == null || (contains(["S1", "S2", "S3", "I6"], v.tier))
       )
     ])
-    error_message = "must be one of: S1, S2, S3, I6"
+    error_message = "must be one of: \"S1\", \"S2\", \"S3\", \"I6\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_agent_pools : (
+        v.virtual_network_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.virtual_network_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -98,6 +114,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
